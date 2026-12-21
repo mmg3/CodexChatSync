@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CodexChatSync.Core/CodexChatSync.Core.csproj" />
+    <Project Path="src/CodexChatSync.Cli/CodexChatSync.Cli.csproj" />
+    <Project Path="src/CodexChatSync.App/CodexChatSync.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CodexChatSync.Tests/CodexChatSync.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,49 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="using:CodexChatSync.App.Models"
+        x:Class="CodexChatSync.App.ZipImportWindow"
+        Title="Importar desde paquete ZIP"
+        Width="840"
+        Height="500"
+        WindowStartupLocation="CenterOwner"
+        Background="White">
+  <DockPanel Margin="16">
+    <Border DockPanel.Dock="Top" Background="#F1F5F9" CornerRadius="6" Padding="12,8" Margin="0,0,0,10">
+      <TextBlock x:Name="LblHeader" FontSize="12.5" Foreground="#334155" />
+    </Border>
+
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <CheckBox x:Name="ChkDryRun" Content="Simulación (Dry-run, no modifica nada)" VerticalAlignment="Center" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Content="Rutas (cwd)..." Classes="toolbar" Click="OnMappingsClick" />
+        <Button Content="Cancelar" Classes="toolbar" Click="OnCancelClick" />
+        <Button Content="Importar seleccionados" Classes="primary" Click="OnImportClick" />
+      </StackPanel>
+    </DockPanel>
+
+    <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" Background="#F1F5F9" Height="32" ColumnDefinitions="42,260,120,52,*">
+          <TextBlock Grid.Column="0" Text="" />
+          <TextBlock Grid.Column="1" Text="Título" FontWeight="SemiBold" FontSize="12" Foreground="#334155" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="2" Text="Proyecto" FontWeight="SemiBold" FontSize="12" Foreground="#334155" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="3" Text="Seg." FontWeight="SemiBold" FontSize="12" Foreground="#334155" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="4" Text="Ruta (cwd)" FontWeight="SemiBold" FontSize="12" Foreground="#334155" VerticalAlignment="Center" />
+        </Grid>
+        <ListBox x:Name="LstEntries" Background="White">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="models:ZipEntryRow">
+              <Grid ColumnDefinitions="42,260,120,52,*" Margin="0,2">
+                <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock Grid.Column="2" Text="{Binding Project}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="#475569" />
+                <TextBlock Grid.Column="3" Text="{Binding Segments}" VerticalAlignment="Center" Foreground="#475569" />
+                <TextBlock Grid.Column="4" Text="{Binding Cwd}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="#64748B" FontSize="11.5" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+  </DockPanel>
+</Window>

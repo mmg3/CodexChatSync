@@ -1,0 +1,140 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="using:CodexChatSync.App.Models"
+        x:Class="CodexChatSync.App.MainWindow"
+        Title="Codex Chat Sync (.NET 10 • Windows &amp; Linux)"
+        Width="1220"
+        Height="760"
+        MinWidth="960"
+        MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="#F8FAFC">
+  <DockPanel>
+    <!-- Header -->
+    <Border DockPanel.Dock="Top" Background="#0F172A" Padding="18,12">
+      <DockPanel>
+        <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+          <TextBlock Text="Codex Chat Sync" Foreground="White" FontSize="19" FontWeight="Bold" />
+          <TextBlock Text="Chats de Codex Desktop • GitHub API + ZIP • Windows &amp; Linux"
+                     Foreground="#94A3B8" FontSize="12.5" VerticalAlignment="Center" />
+        </StackPanel>
+        <TextBlock x:Name="LblHeaderBadge"
+                   HorizontalAlignment="Right"
+                   VerticalAlignment="Center"
+                   Foreground="#BFDBFE"
+                   FontSize="12.5" />
+      </DockPanel>
+    </Border>
+
+    <!-- Codex running warning banner -->
+    <Border x:Name="CodexBanner" DockPanel.Dock="Top" Background="#FEF3C7" Padding="16,8" IsVisible="False">
+      <TextBlock x:Name="LblCodexBanner" Foreground="#92400E" FontWeight="SemiBold" FontSize="12.5" />
+    </Border>
+
+    <!-- Toolbar -->
+    <Border DockPanel.Dock="Top" Background="White" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="14,10">
+      <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+        <Button x:Name="BtnRefresh" Content="Actualizar" Classes="dark" Click="OnRefreshClick" />
+        <Button x:Name="BtnPush" Content="↑ Push GitHub" Classes="primary" Click="OnPushClick" />
+        <Button x:Name="BtnPull" Content="↓ Pull GitHub" Classes="success" Click="OnPullClick" />
+        <Button x:Name="BtnExport" Content="Exportar ZIP" Classes="toolbar" Click="OnExportClick" />
+        <Button x:Name="BtnImport" Content="Importar ZIP" Classes="toolbar" Click="OnImportClick" />
+        <Button x:Name="BtnGitHub" Content="GitHub..." Classes="toolbar" Click="OnGitHubClick" />
+        <Button x:Name="BtnMappings" Content="Rutas (cwd)..." Classes="toolbar" Click="OnMappingsClick" />
+        <Button x:Name="BtnBackups" Content="Backups..." Classes="toolbar" Click="OnBackupsClick" />
+      </WrapPanel>
+    </Border>
+
+    <!-- Filter bar -->
+    <Border DockPanel.Dock="Top" Background="#F8FAFC" Padding="14,8">
+      <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="6" VerticalAlignment="Center">
+        <TextBox x:Name="TxtSearch" Width="230" PlaceholderText="Buscar título, proyecto o ruta..." TextChanged="OnFilterChanged" />
+        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <TextBlock Text="Proyecto:" VerticalAlignment="Center" FontSize="12.5" Foreground="#475569" />
+          <ComboBox x:Name="CboProject" Width="165" SelectionChanged="OnFilterChanged" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <TextBlock Text="Estado:" VerticalAlignment="Center" FontSize="12.5" Foreground="#475569" />
+          <ComboBox x:Name="CboStatus" Width="165" SelectionChanged="OnFilterChanged" />
+        </StackPanel>
+        <CheckBox x:Name="ChkArchived" Content="Archivados" VerticalAlignment="Center" IsCheckedChanged="OnFilterChanged" />
+        <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <TextBlock Text="Sel.:" VerticalAlignment="Center" FontSize="12" Foreground="#64748B" Margin="6,0,2,0" />
+          <Button Content="Todos" Classes="link" Click="OnSelectAllClick" />
+          <Button Content="Ninguno" Classes="link" Click="OnSelectNoneClick" />
+          <Button Content="Pend. Push" Classes="link" Click="OnSelectPushClick" />
+          <Button Content="Pend. Pull" Classes="link" Click="OnSelectPullClick" />
+        </StackPanel>
+      </WrapPanel>
+    </Border>
+
+    <!-- Status bar -->
+    <Border DockPanel.Dock="Bottom" Background="White" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="14,6">
+      <TextBlock x:Name="LblSummary" FontSize="12" Foreground="#475569" Text="Listo." />
+    </Border>
+
+    <!-- Main Content: Chat List + Activity Log -->
+    <Grid RowDefinitions="*,6,165" Margin="14,0,14,10">
+      <!-- Chat table -->
+      <Border Grid.Row="0" Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" Background="#F1F5F9" Height="36"
+                ColumnDefinitions="38,148,*,130,48,84,128,220">
+            <TextBlock Grid.Column="0" Text="" />
+            <TextBlock Grid.Column="1" Text="Estado" FontWeight="SemiBold" FontSize="12" Foreground="#334155" VerticalAlignment="Center" Margin="4,0" />
+            <TextBlock Grid.Column="2" Text="Título del chat" FontWeight="SemiBold" FontSize="12" Foreground="#334155" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="3" Text="Proyecto" FontWeight="SemiBold" FontSize="12" Foreground="#334155" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="4" Text="Seg." FontWeight="SemiBold" FontSize="12" Foreground="#334155" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="5" Text="Tamaño" FontWeight="SemiBold" FontSize="12" Foreground="#334155" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="6" Text="Actualizado" FontWeight="SemiBold" FontSize="12" Foreground="#334155" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="7" Text="Ruta (cwd)" FontWeight="SemiBold" FontSize="12" Foreground="#334155" VerticalAlignment="Center" />
+          </Grid>
+
+          <ListBox x:Name="LstChats" Background="White" Padding="0">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="models:ChatRowItem">
+                <Grid ColumnDefinitions="38,148,*,130,48,84,128,220" Margin="0,2" MinHeight="30">
+                  <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  <Border Grid.Column="1"
+                          Background="{Binding StatusBackground}"
+                          CornerRadius="10"
+                          Padding="8,2"
+                          Margin="2,0,8,0"
+                          HorizontalAlignment="Left"
+                          VerticalAlignment="Center">
+                    <TextBlock Text="{Binding StatusLabel}"
+                               Foreground="{Binding StatusForeground}"
+                               FontSize="11.5"
+                               FontWeight="SemiBold" />
+                  </Border>
+                  <TextBlock Grid.Column="2" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,10,0" FontSize="12.5" Foreground="#0F172A" />
+                  <TextBlock Grid.Column="3" Text="{Binding Project}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="12" Foreground="#334155" />
+                  <TextBlock Grid.Column="4" Text="{Binding Segments}" VerticalAlignment="Center" FontSize="12" Foreground="#475569" />
+                  <TextBlock Grid.Column="5" Text="{Binding SizeText}" VerticalAlignment="Center" FontSize="12" Foreground="#475569" />
+                  <TextBlock Grid.Column="6" Text="{Binding UpdatedText}" VerticalAlignment="Center" FontSize="12" Foreground="#475569" />
+                  <TextBlock Grid.Column="7" Text="{Binding Cwd}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontSize="11.5" Foreground="#64748B" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+
+      <GridSplitter Grid.Row="1" Background="Transparent" ResizeDirection="Rows" />
+
+      <!-- Activity Log -->
+      <DockPanel Grid.Row="2">
+        <TextBlock DockPanel.Dock="Top" Text="Registro de actividad" FontSize="11.5" FontWeight="SemiBold" Foreground="#475569" Margin="2,0,0,4" />
+        <ProgressBar x:Name="ProgressBusy" DockPanel.Dock="Top" Height="4" IsIndeterminate="True" IsVisible="False" Margin="0,0,0,4" />
+        <TextBox x:Name="TxtLog"
+                 Classes="logConsole"
+                 IsReadOnly="True"
+                 AcceptsReturn="True"
+                 TextWrapping="NoWrap"
+                 FontFamily="Consolas,JetBrains Mono,DejaVu Sans Mono,monospace"
+                 FontSize="12"
+                 Padding="8" />
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</Window>

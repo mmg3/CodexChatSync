@@ -1,0 +1,40 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="using:CodexChatSync.App.Models"
+        x:Class="CodexChatSync.App.BackupsWindow"
+        Title="Backups locales de Codex"
+        Width="660"
+        Height="400"
+        WindowStartupLocation="CenterOwner"
+        Background="White">
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button Content="Crear backup ahora" Classes="toolbar" Click="OnCreateClick" />
+      <Button Content="Restaurar seleccionado" Classes="warning" Click="OnRestoreClick" />
+      <Button Content="Cerrar" Classes="toolbar" Click="OnCloseClick" />
+    </StackPanel>
+
+    <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" Background="#F1F5F9" Height="32" ColumnDefinitions="260,80,100,*">
+          <TextBlock Grid.Column="0" Text="ID" FontWeight="SemiBold" FontSize="12" Foreground="#334155" VerticalAlignment="Center" Margin="10,0" />
+          <TextBlock Grid.Column="1" Text="Archivos" FontWeight="SemiBold" FontSize="12" Foreground="#334155" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="2" Text="Tamaño" FontWeight="SemiBold" FontSize="12" Foreground="#334155" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="3" Text="Fecha" FontWeight="SemiBold" FontSize="12" Foreground="#334155" VerticalAlignment="Center" />
+        </Grid>
+        <ListBox x:Name="LstBackups" Background="White">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="models:BackupRow">
+              <Grid ColumnDefinitions="260,80,100,*" Margin="4,3">
+                <TextBlock Grid.Column="0" Text="{Binding Id}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding FileCount}" VerticalAlignment="Center" Foreground="#475569" />
+                <TextBlock Grid.Column="2" Text="{Binding SizeText}" VerticalAlignment="Center" Foreground="#475569" />
+                <TextBlock Grid.Column="3" Text="{Binding DateText}" VerticalAlignment="Center" Foreground="#475569" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+  </DockPanel>
+</Window>

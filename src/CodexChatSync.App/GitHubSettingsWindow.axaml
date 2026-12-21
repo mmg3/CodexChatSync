@@ -1,0 +1,50 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CodexChatSync.App.GitHubSettingsWindow"
+        Title="Configuración de GitHub"
+        Width="560"
+        Height="470"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="White">
+  <DockPanel Margin="20">
+    <StackPanel DockPanel.Dock="Bottom"
+                Orientation="Horizontal"
+                HorizontalAlignment="Right"
+                Spacing="8"
+                Margin="0,16,0,0">
+      <Button x:Name="BtnTest" Content="Probar conexión" Classes="toolbar" Click="OnTestClick" />
+      <Button Content="Cancelar" Classes="toolbar" Click="OnCancelClick" />
+      <Button Content="Guardar" Classes="primary" Click="OnSaveClick" />
+    </StackPanel>
+
+    <StackPanel Spacing="12">
+      <Grid ColumnDefinitions="155,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="Owner / Usuario:" VerticalAlignment="Center" />
+        <TextBox x:Name="TxtOwner" Grid.Row="0" Grid.Column="1" />
+
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="Repositorio privado:" VerticalAlignment="Center" />
+        <TextBox x:Name="TxtRepo" Grid.Row="1" Grid.Column="1" />
+
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="Rama:" VerticalAlignment="Center" />
+        <TextBox x:Name="TxtBranch" Grid.Row="2" Grid.Column="1" />
+
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="Subcarpeta (opc.):" VerticalAlignment="Center" />
+        <TextBox x:Name="TxtBasePath" Grid.Row="3" Grid.Column="1" PlaceholderText="Vacío = raíz del repo" />
+
+        <TextBlock Grid.Row="4" Grid.Column="0" Text="Token (PAT):" VerticalAlignment="Center" />
+        <TextBox x:Name="TxtToken" Grid.Row="4" Grid.Column="1" PasswordChar="●" />
+      </Grid>
+
+      <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="10">
+        <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="#475569"
+                   Text="Usa un repositorio PRIVADO y un Fine-grained PAT con permiso 'Contents: Read and write'. En Windows el token se cifra con DPAPI; en Linux se guarda con permisos 0600 (o puedes usar la variable CODEX_SYNC_GITHUB_TOKEN)." />
+      </Border>
+
+      <CheckBox x:Name="ChkBackup" Content="Crear backup automático antes de importar o hacer Pull" />
+      <CheckBox x:Name="ChkCatalog" Content="Actualizar índice de barra lateral (sqlite/codex.db)" />
+
+      <TextBlock x:Name="LblStatus" TextWrapping="Wrap" FontSize="12.5" Foreground="#334155" MinHeight="20" />
+    </StackPanel>
+  </DockPanel>
+</Window>
