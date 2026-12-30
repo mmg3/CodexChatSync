@@ -57,6 +57,25 @@
       <Setter Property="Padding" Value="5,2" />
       <Setter Property="FontSize" Value="12" />
     </Style>
+    <Style Selector="Button.themeToggle">
+      <Setter Property="Background" Value="#1E293B" />
+      <Setter Property="Foreground" Value="#E2E8F0" />
+      <Setter Property="BorderBrush" Value="#334155" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="Button.themeToggle:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#334155" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+      <Setter Property="BorderBrush" Value="#475569" />
+    </Style>
+    <Style Selector="Button.themeToggle:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#475569" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+      <Setter Property="BorderBrush" Value="#64748B" />
+    </Style>
     <Style Selector="TextBox.logConsole">
       <Style.Resources>
         <SolidColorBrush x:Key="TextControlBackground" Color="#0F172A" />

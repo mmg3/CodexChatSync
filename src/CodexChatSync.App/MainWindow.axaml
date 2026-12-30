@@ -25,13 +25,7 @@
                      FontSize="12.5" />
           <Button x:Name="BtnTheme"
                   Content="☾ Oscuro"
-                  Background="#1E293B"
-                  Foreground="#E2E8F0"
-                  BorderBrush="#334155"
-                  BorderThickness="1"
-                  CornerRadius="6"
-                  Padding="10,4"
-                  FontSize="12"
+                  Classes="themeToggle"
                   Click="OnToggleThemeClick" />
         </StackPanel>
       </DockPanel>
