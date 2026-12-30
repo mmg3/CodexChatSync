@@ -58,6 +58,20 @@
       <Setter Property="FontSize" Value="12" />
     </Style>
     <Style Selector="TextBox.logConsole">
+      <Style.Resources>
+        <SolidColorBrush x:Key="TextControlBackground" Color="#0F172A" />
+        <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#0F172A" />
+        <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#0F172A" />
+        <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#0F172A" />
+        <SolidColorBrush x:Key="TextControlForeground" Color="#E2E8F0" />
+        <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#E2E8F0" />
+        <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#E2E8F0" />
+        <SolidColorBrush x:Key="TextControlForegroundDisabled" Color="#E2E8F0" />
+        <SolidColorBrush x:Key="TextControlBorderBrush" Color="#334155" />
+        <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#334155" />
+        <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#334155" />
+        <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#334155" />
+      </Style.Resources>
       <Setter Property="Background" Value="#0F172A" />
       <Setter Property="Foreground" Value="#E2E8F0" />
       <Setter Property="CaretBrush" Value="#E2E8F0" />

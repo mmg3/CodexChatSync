@@ -46,7 +46,8 @@ public partial class ZipImportWindow : Window
 
     private async void OnMappingsClick(object? sender, RoutedEventArgs e)
     {
-        var dlg = new PathMappingsWindow(_config);
+        var cwds = _rows.Select(r => r.Cwd).Where(c => !string.IsNullOrWhiteSpace(c)).ToList();
+        var dlg = new PathMappingsWindow(_config, cwds);
         await dlg.ShowDialog(this);
     }
 

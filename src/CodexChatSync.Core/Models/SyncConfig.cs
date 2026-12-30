@@ -25,6 +25,9 @@ public sealed class SyncConfig
     [JsonPropertyName("includeArchivedByDefault")]
     public bool IncludeArchivedByDefault { get; set; } = true;
 
+    [JsonPropertyName("themeVariant")]
+    public string ThemeVariant { get; set; } = "Light";
+
     [JsonPropertyName("lastSyncAtUtc")]
     public DateTimeOffset? LastSyncAtUtc { get; set; }
 
@@ -55,6 +58,9 @@ public sealed class GitHubSyncSettings
 
     [JsonPropertyName("apiBaseUrl")]
     public string ApiBaseUrl { get; set; } = "https://api.github.com";
+
+    [JsonPropertyName("lastManifestETag")]
+    public string? LastManifestETag { get; set; }
 
     [JsonIgnore]
     public bool IsConfigured =>

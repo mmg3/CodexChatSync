@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -5,12 +6,15 @@ namespace CodexChatSync.Core.Security;
 
 /// <summary>
 /// Encrypts and decrypts local secrets (such as the GitHub PAT) using Windows DPAPI
-/// scoped to the current Windows user, with zero external NuGet dependencies.
+/// scoped to the current Windows user, libsecret (secret-tool) on Linux when available,
+/// or owner-only 0600 file storage fallback.
 /// </summary>
 public static class SecretProtector
 {
     private const string DpapiPrefix = "dpapi:";
+    private const string LibSecretPrefix = "libsecret:";
     private const string PlainPrefix = "plain:";
+    private const string LibSecretKey = "codex-chat-sync";
     private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("CodexChatSync.v1.GitHubToken");
 
     public static string Protect(string plainText)
@@ -24,6 +28,9 @@ public static class SecretProtector
             var encrypted = DpapiProtect(bytes);
             return DpapiPrefix + Convert.ToBase64String(encrypted);
         }
+
+        if (OperatingSystem.IsLinux() && TryStoreLibSecret(plainText))
+            return LibSecretPrefix + LibSecretKey;
 
         return PlainPrefix + Convert.ToBase64String(bytes);
     }
@@ -43,6 +50,13 @@ public static class SecretProtector
             return Encoding.UTF8.GetString(plain);
         }
 
+        if (protectedText.StartsWith(LibSecretPrefix, StringComparison.Ordinal))
+        {
+            if (!OperatingSystem.IsLinux())
+                return string.Empty;
+            return TryReadLibSecret() ?? string.Empty;
+        }
+
         if (protectedText.StartsWith(PlainPrefix, StringComparison.Ordinal))
         {
             var plain = Convert.FromBase64String(protectedText[PlainPrefix.Length..]);
@@ -51,6 +65,57 @@ public static class SecretProtector
 
         // Legacy/raw value compatibility
         return protectedText;
+    }
+
+    private static bool TryStoreLibSecret(string secret)
+    {
+        try
+        {
+            var psi = new ProcessStartInfo("secret-tool")
+            {
+                RedirectStandardInput = true,
+                RedirectStandardError = true,
+                RedirectStandardOutput = true,
+                UseShellExecute = false
+            };
+            psi.ArgumentList.Add("store");
+            psi.ArgumentList.Add("--label=CodexChatSync GitHub Token");
+            psi.ArgumentList.Add("service");
+            psi.ArgumentList.Add(LibSecretKey);
+            using var proc = Process.Start(psi);
+            if (proc is null) return false;
+            proc.StandardInput.Write(secret);
+            proc.StandardInput.Close();
+            return proc.WaitForExit(3000) && proc.ExitCode == 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static string? TryReadLibSecret()
+    {
+        try
+        {
+            var psi = new ProcessStartInfo("secret-tool")
+            {
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false
+            };
+            psi.ArgumentList.Add("lookup");
+            psi.ArgumentList.Add("service");
+            psi.ArgumentList.Add(LibSecretKey);
+            using var proc = Process.Start(psi);
+            if (proc is null) return null;
+            var output = proc.StandardOutput.ReadToEnd().Trim();
+            return proc.WaitForExit(3000) && proc.ExitCode == 0 && output.Length > 0 ? output : null;
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]

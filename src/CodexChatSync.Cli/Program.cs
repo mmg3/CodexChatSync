@@ -29,6 +29,7 @@ try
         "config" => await RunConfigAsync(config, parsed),
         "map" => RunMap(config, parsed),
         "status" => await RunStatusAsync(config, orchestrator, parsed),
+        "sync" => await RunSyncAsync(config, orchestrator, parsed),
         "push" => await RunPushAsync(config, orchestrator, parsed),
         "pull" => await RunPullAsync(config, orchestrator, parsed),
         "export" => RunExport(config, orchestrator, parsed),
@@ -255,6 +256,15 @@ static async Task<int> RunStatusAsync(SyncConfig config, SyncOrchestrator orches
     return 0;
 }
 
+static async Task<int> RunSyncAsync(SyncConfig config, SyncOrchestrator orchestrator, CliArgs parsed)
+{
+    var ids = ParseIdSet(parsed.Get("ids"));
+    var options = BuildImportOptions(config, parsed);
+    var progress = new Progress<string>(msg => Console.WriteLine($"  -> {msg}"));
+    var result = await orchestrator.SyncAsync(config, options, ids, progress: progress);
+    return PrintResult(result);
+}
+
 static async Task<int> RunPushAsync(SyncConfig config, SyncOrchestrator orchestrator, CliArgs parsed)
 {
     var ids = ParseIdSet(parsed.Get("ids"));
@@ -437,6 +447,7 @@ static void PrintHelp()
           codex-sync config test
           codex-sync map list | add "C:\Origen=C:\Destino" | remove <idx> | clear
           codex-sync status
+          codex-sync sync [--ids id1,id2] [--map "old=new"] [--dry-run] [--force]
           codex-sync push [--ids id1,id2] [--project <nombre>] [--message "msg"] [--all-force]
           codex-sync pull [--ids id1,id2] [--project <nombre>] [--map "old=new"] [--dry-run] [--overwrite] [--force]
           codex-sync export --out chats.zip [--ids id1,id2] [--project <nombre>]

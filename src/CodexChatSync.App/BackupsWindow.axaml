@@ -3,6 +3,7 @@
         xmlns:models="using:CodexChatSync.App.Models"
         x:Class="CodexChatSync.App.BackupsWindow"
         Title="Backups locales de Codex"
+        Icon="/Assets/app.ico"
         Width="660"
         Height="400"
         WindowStartupLocation="CenterOwner"

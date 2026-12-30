@@ -1,7 +1,12 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Text;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using CodexChatSync.App.Models;
 using CodexChatSync.Core.Codex;
@@ -19,11 +24,15 @@ public partial class MainWindow : Window
 
     private List<SyncDiffItem> _allItems = [];
     private bool _suppressFilterEvents;
+    private string _sortColumn = "updated";
+    private bool _sortDescending = true;
 
     public MainWindow()
     {
         InitializeComponent();
         _config = ConfigStore.Load();
+
+        ApplyTheme(_config.ThemeVariant);
 
         LstChats.ItemsSource = _visibleRows;
 
@@ -44,6 +53,7 @@ public partial class MainWindow : Window
 
         UpdateHeaderBadge();
         UpdateCodexBanner();
+        UpdateSortHeaderLabels();
 
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
         timer.Tick += (_, _) => UpdateCodexBanner();
@@ -52,7 +62,93 @@ public partial class MainWindow : Window
         Opened += async (_, _) => await RefreshDataAsync();
     }
 
+    private void OnToggleThemeClick(object? sender, RoutedEventArgs e)
+    {
+        var next = string.Equals(_config.ThemeVariant, "Dark", StringComparison.OrdinalIgnoreCase) ? "Light" : "Dark";
+        _config.ThemeVariant = next;
+        ApplyTheme(next);
+        ConfigStore.Save(_config);
+    }
+
+    private void ApplyTheme(string variant)
+    {
+        var isDark = string.Equals(variant, "Dark", StringComparison.OrdinalIgnoreCase);
+        if (Application.Current is not null)
+            Application.Current.RequestedThemeVariant = isDark ? ThemeVariant.Dark : ThemeVariant.Light;
+        BtnTheme.Content = isDark ? "☀ Claro" : "☾ Oscuro";
+    }
+
     private async void OnRefreshClick(object? sender, RoutedEventArgs e) => await RefreshDataAsync();
+
+    private async void OnSyncClick(object? sender, RoutedEventArgs e)
+    {
+        if (!_config.GitHub.IsConfigured)
+        {
+            var dlg = new GitHubSettingsWindow(_config);
+            await dlg.ShowDialog(this);
+            if (!dlg.Saved || !_config.GitHub.IsConfigured) return;
+            UpdateHeaderBadge();
+        }
+
+        var selected = _checkedIds.Count > 0 ? new HashSet<string>(_checkedIds, StringComparer.OrdinalIgnoreCase) : null;
+        var hasPullWork = _allItems
+            .Where(i => selected is null || selected.Contains(i.ThreadId))
+            .Any(i => i.Status is SyncItemStatus.RemoteOnly or SyncItemStatus.RemoteNewer or SyncItemStatus.Conflict);
+
+        if (hasPullWork && CodexProcessDetector.IsCodexRunning())
+        {
+            await DialogHelper.ShowWarningAsync(
+                this,
+                "Codex en ejecución",
+                "Hay chats remotos por importar y Codex Desktop está abierto.\nCiérralo antes de sincronizar para evitar corrupción de SQLite.");
+            return;
+        }
+
+        var conflicts = _allItems
+            .Where(i => (selected is null || selected.Contains(i.ThreadId)) && i.Status == SyncItemStatus.Conflict)
+            .ToList();
+
+        Dictionary<string, ConflictResolution>? resolutions = null;
+        if (conflicts.Count > 0)
+        {
+            var cdlg = new ConflictResolutionWindow(conflicts);
+            await cdlg.ShowDialog(this);
+            if (!cdlg.Confirmed) return;
+            resolutions = cdlg.Resolutions;
+        }
+
+        var label = selected is null ? "todos los chats con cambios pendientes" : $"{selected.Count} chat(s) seleccionado(s)";
+        var confirmed = await DialogHelper.ConfirmAsync(
+            this,
+            "Sincronizar (Pull + Push)",
+            $"¿Sincronizar {label} con {_config.GitHub.RepoFullName}@{_config.GitHub.Branch}?\nNunca se eliminarán chats locales ni remotos.",
+            "Sincronizar");
+
+        if (!confirmed) return;
+
+        SetBusy(true);
+        try
+        {
+            var options = new ImportOptions
+            {
+                CreateBackup = _config.AutoBackupBeforeImport,
+                UpdateStateDb = true,
+                UpdateCatalogDb = _config.UpdateLocalCatalogDb,
+                PathMappings = _config.PathMappings
+            };
+            var progress = new Progress<string>(Log);
+            var result = await Task.Run(() => _orchestrator.SyncAsync(_config, options, selected, resolutions, progress));
+            LogResult(result);
+            if (result.Success)
+                await RefreshDataAsync();
+            else
+                await DialogHelper.ShowErrorAsync(this, "Error en sincronización", string.Join("\n", result.Errors));
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
 
     private async void OnPushClick(object? sender, RoutedEventArgs e)
     {
@@ -248,7 +344,11 @@ public partial class MainWindow : Window
 
     private async void OnMappingsClick(object? sender, RoutedEventArgs e)
     {
-        var dlg = new PathMappingsWindow(_config);
+        var remoteCwds = _allItems
+            .Select(i => i.Remote?.Cwd ?? i.Cwd)
+            .Where(c => !string.IsNullOrWhiteSpace(c))
+            .ToList();
+        var dlg = new PathMappingsWindow(_config, remoteCwds);
         await dlg.ShowDialog(this);
         if (dlg.Saved)
             Log($"Mapeos de ruta guardados ({_config.PathMappings.Count}).");
@@ -258,6 +358,127 @@ public partial class MainWindow : Window
     {
         var dlg = new BackupsWindow(_config);
         await dlg.ShowDialog(this);
+    }
+
+    private void OnSortHeaderClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string col }) return;
+        if (_sortColumn == col) _sortDescending = !_sortDescending;
+        else
+        {
+            _sortColumn = col;
+            _sortDescending = col is "updated" or "size" or "segments";
+        }
+        UpdateSortHeaderLabels();
+        ApplyFilter();
+    }
+
+    private void UpdateSortHeaderLabels()
+    {
+        string Label(string text, string key) =>
+            _sortColumn == key ? $"{text} {(_sortDescending ? "▼" : "▲")}" : text;
+
+        HdrStatus.Content = Label("Estado", "status");
+        HdrTitle.Content = Label("Título del chat", "title");
+        HdrProject.Content = Label("Proyecto", "project");
+        HdrSegs.Content = Label("Seg.", "segments");
+        HdrSize.Content = Label("Tamaño", "size");
+        HdrUpdated.Content = Label("Actualizado", "updated");
+    }
+
+    private async void OnChatSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (LstChats.SelectedItem is not ChatRowItem row)
+        {
+            DetTitle.Text = "Selecciona un chat para ver sus detalles.";
+            DetMeta.Text = string.Empty;
+            DetCwd.Text = string.Empty;
+            DetSegments.Text = string.Empty;
+            DetPreview.Text = string.Empty;
+            BtnCopyId.IsEnabled = false;
+            BtnOpenCwd.IsEnabled = false;
+            return;
+        }
+
+        var item = row.Item;
+        DetTitle.Text = item.DisplayTitle;
+        var model = item.Local?.Model ?? item.Local?.ModelProvider ?? "-";
+        var branch = !string.IsNullOrWhiteSpace(item.Local?.GitBranch) ? $" • rama: {item.Local.GitBranch}" : string.Empty;
+        DetMeta.Text = $"{item.StatusLabel} • {item.DisplayProject} • {row.SizeText} • {row.UpdatedText}\nModelo: {model}{branch}";
+        DetCwd.Text = string.IsNullOrWhiteSpace(item.Cwd) ? "(Sin ruta)" : item.Cwd;
+        BtnCopyId.IsEnabled = true;
+        BtnOpenCwd.IsEnabled = !string.IsNullOrWhiteSpace(item.Cwd) && Directory.Exists(PathMapping.StripExtendedPrefix(item.Cwd));
+
+        var segNames = item.Local?.Segments.Select(s => Path.GetFileName(s.RelativePath))
+            ?? item.Remote?.Files.Select(f => Path.GetFileName(f.RelativePath))
+            ?? [];
+        DetSegments.Text = string.Join(Environment.NewLine, segNames);
+
+        if (item.Local is not null)
+        {
+            DetPreview.Text = "Cargando vista previa...";
+            var msgs = await Task.Run(() => ThreadPreviewReader.ReadPreview(item.Local, maxMessages: 6));
+            if (LstChats.SelectedItem != row) return;
+            if (msgs.Count == 0)
+            {
+                DetPreview.Text = "(Sin mensajes de texto visibles)";
+            }
+            else
+            {
+                var sb = new StringBuilder();
+                foreach (var m in msgs)
+                {
+                    var label = m.Role == "user" ? "Tú" : "Codex";
+                    sb.AppendLine($"[{label}] {m.Text}");
+                    sb.AppendLine();
+                }
+                DetPreview.Text = sb.ToString().TrimEnd();
+            }
+        }
+        else
+        {
+            DetPreview.Text = "(Chat solo en GitHub — haz Pull para ver los mensajes localmente.)";
+        }
+    }
+
+    private async void OnCopyIdClick(object? sender, RoutedEventArgs e)
+    {
+        if (LstChats.SelectedItem is not ChatRowItem row || Clipboard is null) return;
+        await Clipboard.SetTextAsync(row.ThreadId);
+        Log($"ID copiado: {row.ThreadId}");
+    }
+
+    private async void OnCopyCwdClick(object? sender, RoutedEventArgs e)
+    {
+        if (LstChats.SelectedItem is not ChatRowItem row || Clipboard is null || string.IsNullOrWhiteSpace(row.Cwd)) return;
+        await Clipboard.SetTextAsync(row.Cwd);
+        Log($"Ruta copiada: {row.Cwd}");
+    }
+
+    private void OnOpenCwdClick(object? sender, RoutedEventArgs e)
+    {
+        if (LstChats.SelectedItem is not ChatRowItem row || string.IsNullOrWhiteSpace(row.Cwd)) return;
+        var clean = PathMapping.StripExtendedPrefix(row.Cwd);
+        if (!Directory.Exists(clean)) return;
+        try
+        {
+            if (OperatingSystem.IsWindows())
+                Process.Start(new ProcessStartInfo("explorer.exe", $"\"{clean}\"") { UseShellExecute = true });
+            else if (OperatingSystem.IsLinux())
+                Process.Start(new ProcessStartInfo("xdg-open", clean) { UseShellExecute = false });
+            else if (OperatingSystem.IsMacOS())
+                Process.Start(new ProcessStartInfo("open", clean) { UseShellExecute = false });
+        }
+        catch (Exception ex)
+        {
+            Log($"[AVISO] No se pudo abrir la carpeta: {ex.Message}");
+        }
+    }
+
+    private void OnToggleSelectedRowClick(object? sender, RoutedEventArgs e)
+    {
+        if (LstChats.SelectedItem is ChatRowItem row)
+            row.IsSelected = !row.IsSelected;
     }
 
     private void OnFilterChanged(object? sender, RoutedEventArgs e)
@@ -288,9 +509,10 @@ public partial class MainWindow : Window
             if (_config.GitHub.IsConfigured)
             {
                 Log($"Consultando chats locales y GitHub ({_config.GitHub.RepoFullName}@{_config.GitHub.Branch})...");
-                var (local, remote, diff) = await Task.Run(() => _orchestrator.GetGitHubStatusAsync(_config));
+                var (local, remote, diff, usedCache) = await Task.Run(() => _orchestrator.GetGitHubStatusCachedAsync(_config));
                 _allItems = diff;
-                Log($"Listo: {local.Threads.Count} chat(s) locales, {remote.Threads.Count} en GitHub.");
+                var cacheTag = usedCache ? " (ETag caché 304)" : string.Empty;
+                Log($"Listo: {local.Threads.Count} chat(s) locales, {remote.Threads.Count} en GitHub{cacheTag}.");
                 foreach (var w in local.Warnings) Log($"[AVISO] {w}");
             }
             else
@@ -352,11 +574,20 @@ public partial class MainWindow : Window
                         i.DisplayTitle.Contains(search, StringComparison.OrdinalIgnoreCase) ||
                         i.DisplayProject.Contains(search, StringComparison.OrdinalIgnoreCase) ||
                         i.Cwd.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-                        i.ThreadId.Contains(search, StringComparison.OrdinalIgnoreCase))
-            .ToList();
+                        i.ThreadId.Contains(search, StringComparison.OrdinalIgnoreCase));
+
+        IEnumerable<SyncDiffItem> sorted = _sortColumn switch
+        {
+            "status" => _sortDescending ? filtered.OrderByDescending(i => i.StatusLabel) : filtered.OrderBy(i => i.StatusLabel),
+            "title" => _sortDescending ? filtered.OrderByDescending(i => i.DisplayTitle, StringComparer.OrdinalIgnoreCase) : filtered.OrderBy(i => i.DisplayTitle, StringComparer.OrdinalIgnoreCase),
+            "project" => _sortDescending ? filtered.OrderByDescending(i => i.DisplayProject, StringComparer.OrdinalIgnoreCase) : filtered.OrderBy(i => i.DisplayProject, StringComparer.OrdinalIgnoreCase),
+            "segments" => _sortDescending ? filtered.OrderByDescending(i => i.Local?.Segments.Count ?? i.Remote?.SegmentCount ?? 0) : filtered.OrderBy(i => i.Local?.Segments.Count ?? i.Remote?.SegmentCount ?? 0),
+            "size" => _sortDescending ? filtered.OrderByDescending(i => i.SizeBytes) : filtered.OrderBy(i => i.SizeBytes),
+            _ => _sortDescending ? filtered.OrderByDescending(i => i.LatestTimestampUtc) : filtered.OrderBy(i => i.LatestTimestampUtc)
+        };
 
         _visibleRows.Clear();
-        foreach (var item in filtered)
+        foreach (var item in sorted)
         {
             _visibleRows.Add(new ChatRowItem(item, _checkedIds.Contains(item.ThreadId), row =>
             {
@@ -401,6 +632,7 @@ public partial class MainWindow : Window
             $"Seleccionados: {_checkedIds.Count}   •   " +
             $"Solo local: {_allItems.Count(i => i.Status == SyncItemStatus.LocalOnly)}   •   " +
             $"Solo remoto: {_allItems.Count(i => i.Status == SyncItemStatus.RemoteOnly)}   •   " +
+            $"Divergencias: {_allItems.Count(i => i.Status == SyncItemStatus.Conflict)}   •   " +
             $"Sincronizados: {_allItems.Count(i => i.Status == SyncItemStatus.UpToDate)}";
     }
 
@@ -408,6 +640,7 @@ public partial class MainWindow : Window
     {
         ProgressBusy.IsVisible = busy;
         BtnRefresh.IsEnabled = !busy;
+        BtnSync.IsEnabled = !busy;
         BtnPush.IsEnabled = !busy;
         BtnPull.IsEnabled = !busy;
         BtnExport.IsEnabled = !busy;

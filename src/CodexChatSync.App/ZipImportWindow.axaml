@@ -3,6 +3,7 @@
         xmlns:models="using:CodexChatSync.App.Models"
         x:Class="CodexChatSync.App.ZipImportWindow"
         Title="Importar desde paquete ZIP"
+        Icon="/Assets/app.ico"
         Width="840"
         Height="500"
         WindowStartupLocation="CenterOwner"

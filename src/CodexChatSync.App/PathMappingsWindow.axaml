@@ -3,6 +3,7 @@
         xmlns:models="using:CodexChatSync.App.Models"
         x:Class="CodexChatSync.App.PathMappingsWindow"
         Title="Mapeo de rutas de proyecto (cwd)"
+        Icon="/Assets/app.ico"
         Width="740"
         Height="430"
         WindowStartupLocation="CenterOwner"
@@ -12,6 +13,7 @@
                Text="Al importar chats desde otro PC (Windows ↔ Linux o distinto usuario), estas reglas reemplazan el prefijo de carpeta en el chat y en la barra lateral. Ej: C:\Users\otro\Documents  →  /home/tu-usuario/Documents" />
 
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button Content="Autodetectar" Classes="dark" Click="OnAutoDetectClick" />
       <Button Content="+ Añadir fila" Classes="toolbar" Click="OnAddClick" />
       <Button Content="+ Ejemplo Win→Linux" Classes="toolbar" Click="OnExampleClick" />
       <Button Content="Eliminar sel." Classes="toolbar" Click="OnRemoveClick" />

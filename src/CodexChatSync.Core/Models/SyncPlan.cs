@@ -72,6 +72,13 @@ public sealed class SyncOperationResult
     public List<string> Errors { get; init; } = [];
 }
 
+public enum ConflictResolution
+{
+    Skip,
+    KeepLocal,
+    UseRemote
+}
+
 public sealed record ImportOptions
 {
     public bool DryRun { get; init; }

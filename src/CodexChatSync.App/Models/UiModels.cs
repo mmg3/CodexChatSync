@@ -136,3 +136,25 @@ public sealed class BackupRow
     public required string SizeText { get; init; }
     public required string DateText { get; init; }
 }
+
+public sealed class ConflictRow : INotifyPropertyChanged
+{
+    private int _selectedChoiceIndex;
+
+    public required string ThreadId { get; init; }
+    public required string Title { get; init; }
+    public required string LocalSummary { get; init; }
+    public required string RemoteSummary { get; init; }
+    public string[] Choices { get; } = ["Omitir", "Conservar local", "Usar remoto"];
+
+    public int SelectedChoiceIndex
+    {
+        get => _selectedChoiceIndex;
+        set { _selectedChoiceIndex = value; OnPropertyChanged(); }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    private void OnPropertyChanged([CallerMemberName] string? name = null) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+}

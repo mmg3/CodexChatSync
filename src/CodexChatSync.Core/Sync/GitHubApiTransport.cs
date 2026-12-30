@@ -78,18 +78,36 @@ public sealed class GitHubApiTransport : IDisposable
 
     public async Task<SyncManifest> FetchManifestAsync(CancellationToken ct = default)
     {
+        var (manifest, _, _) = await FetchManifestCachedAsync(null, null, ct);
+        return manifest;
+    }
+
+    public async Task<(SyncManifest Manifest, string? ETag, bool FromCache)> FetchManifestCachedAsync(
+        string? knownETag,
+        SyncManifest? cachedManifest,
+        CancellationToken ct = default)
+    {
         var manifestPath = RepoPath(ManifestFileName);
         var url = $"repos/{_settings.Owner}/{_settings.Repo}/contents/{EscapePath(manifestPath)}?ref={Uri.EscapeDataString(_settings.Branch)}";
 
-        using var resp = await _http.GetAsync(url, ct);
+        using var req = new HttpRequestMessage(HttpMethod.Get, url);
+        if (!string.IsNullOrWhiteSpace(knownETag) && cachedManifest is not null)
+            req.Headers.TryAddWithoutValidation("If-None-Match", knownETag);
+
+        using var resp = await _http.SendAsync(req, ct);
+        if (resp.StatusCode == HttpStatusCode.NotModified && cachedManifest is not null)
+            return (cachedManifest, knownETag, true);
+
         if (resp.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Conflict)
-            return new SyncManifest { SchemaVersion = 1, SourceMachine = string.Empty };
+            return (new SyncManifest { SchemaVersion = 1, SourceMachine = string.Empty }, null, false);
 
         await EnsureSuccessAsync(resp, "leer manifest.json en GitHub", ct);
 
+        var etag = resp.Headers.ETag?.Tag;
         var bytes = await ReadGitHubContentBytesAsync(resp, ct);
-        return JsonSerializer.Deserialize<SyncManifest>(bytes, JsonOptions)
+        var manifest = JsonSerializer.Deserialize<SyncManifest>(bytes, JsonOptions)
             ?? new SyncManifest { SchemaVersion = 1 };
+        return (manifest, etag, false);
     }
 
     public async Task<SyncOperationResult> PushThreadsAsync(

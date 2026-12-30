@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="CodexChatSync.App.GitHubSettingsWindow"
         Title="Configuración de GitHub"
+        Icon="/Assets/app.ico"
         Width="560"
         Height="470"
         CanResize="False"
