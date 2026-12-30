@@ -55,6 +55,7 @@ public partial class MainWindow : Window
         UpdateHeaderBadge();
         UpdateCodexBanner();
         UpdateSortHeaderLabels();
+        LblVersion.Text = $"v{AppUpdateService.GetCurrentVersion()}";
 
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
         timer.Tick += (_, _) => UpdateCodexBanner();

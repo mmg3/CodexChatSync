@@ -15,8 +15,6 @@
       <DockPanel>
         <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
           <TextBlock Text="Codex Chat Sync" Foreground="White" FontSize="19" FontWeight="Bold" />
-          <TextBlock Text="Chats de Codex Desktop • GitHub API + ZIP • Windows &amp; Linux"
-                     Foreground="#94A3B8" FontSize="12.5" VerticalAlignment="Center" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" VerticalAlignment="Center">
           <TextBlock x:Name="LblHeaderBadge"
@@ -85,7 +83,20 @@
 
     <!-- Status bar -->
     <Border DockPanel.Dock="Bottom" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="14,6">
-      <TextBlock x:Name="LblSummary" FontSize="12" Opacity="0.8" Text="Listo." />
+      <DockPanel>
+        <TextBlock x:Name="LblVersion"
+                   DockPanel.Dock="Right"
+                   FontSize="12"
+                   FontWeight="SemiBold"
+                   Opacity="0.65"
+                   VerticalAlignment="Center"
+                   Margin="12,0,0,0" />
+        <TextBlock x:Name="LblSummary"
+                   FontSize="12"
+                   Opacity="0.8"
+                   VerticalAlignment="Center"
+                   Text="Listo." />
+      </DockPanel>
     </Border>
 
     <!-- Main Content: (Chat List + Detail Panel) + Activity Log -->
