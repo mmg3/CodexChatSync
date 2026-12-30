@@ -77,8 +77,18 @@ public partial class GitHubSettingsWindow : Window
         _config.GitHub = BuildCandidate();
         _config.AutoBackupBeforeImport = ChkBackup.IsChecked == true;
         _config.UpdateLocalCatalogDb = ChkCatalog.IsChecked == true;
-        _config.Updates.Owner = (TxtUpdOwner.Text ?? string.Empty).Trim();
-        _config.Updates.Repo = (TxtUpdRepo.Text ?? string.Empty).Trim();
+        var rawUpdOwner = (TxtUpdOwner.Text ?? string.Empty).Trim();
+        var rawUpdRepo = (TxtUpdRepo.Text ?? string.Empty).Trim();
+        if (rawUpdOwner.StartsWith("https://github.com/", StringComparison.OrdinalIgnoreCase) ||
+            rawUpdOwner.StartsWith("http://github.com/", StringComparison.OrdinalIgnoreCase))
+        {
+            var uriParts = new Uri(rawUpdOwner).AbsolutePath.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (uriParts.Length >= 1) rawUpdOwner = uriParts[0];
+            if (uriParts.Length >= 2 && string.IsNullOrWhiteSpace(rawUpdRepo)) rawUpdRepo = uriParts[1].Replace(".git", "", StringComparison.OrdinalIgnoreCase);
+        }
+
+        _config.Updates.Owner = rawUpdOwner;
+        _config.Updates.Repo = rawUpdRepo;
         _config.Updates.CheckOnStartup = ChkCheckUpdates.IsChecked == true;
         ConfigStore.Save(_config);
         Saved = true;

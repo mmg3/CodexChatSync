@@ -7,7 +7,7 @@
         Height="590"
         CanResize="False"
         WindowStartupLocation="CenterOwner"
-        Background="White">
+        Background="{DynamicResource AppWindowBg}">
   <DockPanel Margin="20">
     <StackPanel DockPanel.Dock="Bottom"
                 Orientation="Horizontal"
@@ -21,43 +21,43 @@
 
     <StackPanel Spacing="12">
       <Grid ColumnDefinitions="155,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
-        <TextBlock Grid.Row="0" Grid.Column="0" Text="Owner / Usuario:" VerticalAlignment="Center" />
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="Owner / Usuario:" VerticalAlignment="Center" Foreground="{DynamicResource AppTextPrimary}" />
         <TextBox x:Name="TxtOwner" Grid.Row="0" Grid.Column="1" />
 
-        <TextBlock Grid.Row="1" Grid.Column="0" Text="Repositorio privado:" VerticalAlignment="Center" />
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="Repositorio privado:" VerticalAlignment="Center" Foreground="{DynamicResource AppTextPrimary}" />
         <TextBox x:Name="TxtRepo" Grid.Row="1" Grid.Column="1" />
 
-        <TextBlock Grid.Row="2" Grid.Column="0" Text="Rama:" VerticalAlignment="Center" />
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="Rama:" VerticalAlignment="Center" Foreground="{DynamicResource AppTextPrimary}" />
         <TextBox x:Name="TxtBranch" Grid.Row="2" Grid.Column="1" />
 
-        <TextBlock Grid.Row="3" Grid.Column="0" Text="Subcarpeta (opc.):" VerticalAlignment="Center" />
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="Subcarpeta (opc.):" VerticalAlignment="Center" Foreground="{DynamicResource AppTextPrimary}" />
         <TextBox x:Name="TxtBasePath" Grid.Row="3" Grid.Column="1" PlaceholderText="Vacío = raíz del repo" />
 
-        <TextBlock Grid.Row="4" Grid.Column="0" Text="Token (PAT):" VerticalAlignment="Center" />
+        <TextBlock Grid.Row="4" Grid.Column="0" Text="Token (PAT):" VerticalAlignment="Center" Foreground="{DynamicResource AppTextPrimary}" />
         <TextBox x:Name="TxtToken" Grid.Row="4" Grid.Column="1" PasswordChar="●" />
       </Grid>
 
-      <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="10">
-        <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="#475569"
+      <Border Background="{DynamicResource AppHeaderBg}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10">
+        <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource AppTextMuted}"
                    Text="Usa un repositorio PRIVADO y un Fine-grained PAT con permiso 'Contents: Read and write'. En Windows el token se cifra con DPAPI; en Linux se guarda con permisos 0600 (o puedes usar la variable CODEX_SYNC_GITHUB_TOKEN)." />
       </Border>
 
-      <CheckBox x:Name="ChkBackup" Content="Crear backup automático antes de importar o hacer Pull" />
-      <CheckBox x:Name="ChkCatalog" Content="Actualizar índice de barra lateral (sqlite/codex.db)" />
+      <CheckBox x:Name="ChkBackup" Content="Crear backup automático antes de importar o hacer Pull" Foreground="{DynamicResource AppTextPrimary}" />
+      <CheckBox x:Name="ChkCatalog" Content="Actualizar índice de barra lateral (sqlite/codex.db)" Foreground="{DynamicResource AppTextPrimary}" />
 
-      <Border BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,4,0,0">
+      <Border BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,4,0,0">
         <StackPanel Spacing="8">
-          <TextBlock Text="Actualizaciones de la app (GitHub Releases)" FontWeight="SemiBold" FontSize="12.5" Foreground="#1E293B" />
+          <TextBlock Text="Actualizaciones de la app (GitHub Releases)" FontWeight="SemiBold" FontSize="12.5" Foreground="{DynamicResource AppTextPrimary}" />
           <Grid ColumnDefinitions="155,*,*" ColumnSpacing="8">
-            <TextBlock Grid.Column="0" Text="Repo de la app:" VerticalAlignment="Center" />
-            <TextBox x:Name="TxtUpdOwner" Grid.Column="1" PlaceholderText="owner" />
+            <TextBlock Grid.Column="0" Text="Repo de la app:" VerticalAlignment="Center" Foreground="{DynamicResource AppTextPrimary}" />
+            <TextBox x:Name="TxtUpdOwner" Grid.Column="1" PlaceholderText="usuario (ej. mmg3)" />
             <TextBox x:Name="TxtUpdRepo" Grid.Column="2" PlaceholderText="repo (ej. CodexChatSync)" />
           </Grid>
-          <CheckBox x:Name="ChkCheckUpdates" Content="Buscar nuevas versiones al iniciar" />
+          <CheckBox x:Name="ChkCheckUpdates" Content="Buscar nuevas versiones al iniciar" Foreground="{DynamicResource AppTextPrimary}" />
         </StackPanel>
       </Border>
 
-      <TextBlock x:Name="LblStatus" TextWrapping="Wrap" FontSize="12.5" Foreground="#334155" MinHeight="20" />
+      <TextBlock x:Name="LblStatus" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource AppTextSecondary}" MinHeight="20" />
     </StackPanel>
   </DockPanel>
 </Window>

@@ -7,9 +7,9 @@
         Width="740"
         Height="430"
         WindowStartupLocation="CenterOwner"
-        Background="White">
+        Background="{DynamicResource AppWindowBg}">
   <DockPanel Margin="18">
-    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="#475569" FontSize="12.5" Margin="0,0,0,12"
+    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{DynamicResource AppTextMuted}" FontSize="12.5" Margin="0,0,0,12"
                Text="Al importar chats desde otro PC (Windows ↔ Linux o distinto usuario), estas reglas reemplazan el prefijo de carpeta en el chat y en la barra lateral. Ej: C:\Users\otro\Documents  →  /home/tu-usuario/Documents" />
 
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
@@ -21,14 +21,14 @@
       <Button Content="Guardar" Classes="primary" Click="OnSaveClick" />
     </StackPanel>
 
-    <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+    <Border BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
       <DockPanel>
-        <Grid DockPanel.Dock="Top" Background="#F1F5F9" Height="32" ColumnDefinitions="56,*,*" Margin="0">
-          <TextBlock Grid.Column="0" Text="On" FontWeight="SemiBold" FontSize="12" Foreground="#334155" HorizontalAlignment="Center" VerticalAlignment="Center" />
-          <TextBlock Grid.Column="1" Text="Prefijo origen (otro PC)" FontWeight="SemiBold" FontSize="12" Foreground="#334155" VerticalAlignment="Center" Margin="6,0" />
-          <TextBlock Grid.Column="2" Text="Prefijo destino (este PC)" FontWeight="SemiBold" FontSize="12" Foreground="#334155" VerticalAlignment="Center" Margin="6,0" />
+        <Grid DockPanel.Dock="Top" Background="{DynamicResource AppHeaderBg}" Height="32" ColumnDefinitions="56,*,*" Margin="0">
+          <TextBlock Grid.Column="0" Text="On" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource AppTextSecondary}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="Prefijo origen (otro PC)" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource AppTextSecondary}" VerticalAlignment="Center" Margin="6,0" />
+          <TextBlock Grid.Column="2" Text="Prefijo destino (este PC)" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource AppTextSecondary}" VerticalAlignment="Center" Margin="6,0" />
         </Grid>
-        <ListBox x:Name="LstMappings" Background="White">
+        <ListBox x:Name="LstMappings" Background="{DynamicResource AppSurfaceBg}">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="models:PathMappingRow">
               <Grid ColumnDefinitions="56,*,*" ColumnSpacing="8" Margin="0,3">

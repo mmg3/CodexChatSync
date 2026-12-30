@@ -2,12 +2,50 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="CodexChatSync.App.App"
              RequestedThemeVariant="Light">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="AppWindowBg" Color="#F8FAFC" />
+          <SolidColorBrush x:Key="AppSurfaceBg" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AppHeaderBg" Color="#F1F5F9" />
+          <SolidColorBrush x:Key="AppBorderBrush" Color="#CBD5E1" />
+          <SolidColorBrush x:Key="AppSubtleBorder" Color="#E2E8F0" />
+          <SolidColorBrush x:Key="AppTextPrimary" Color="#0F172A" />
+          <SolidColorBrush x:Key="AppTextSecondary" Color="#334155" />
+          <SolidColorBrush x:Key="AppTextMuted" Color="#475569" />
+          <SolidColorBrush x:Key="AppToolbarBg" Color="#F1F5F9" />
+          <SolidColorBrush x:Key="AppToolbarFg" Color="#1E293B" />
+          <SolidColorBrush x:Key="AppToolbarBorder" Color="#CBD5E1" />
+          <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#64748B" />
+          <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#475569" />
+          <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#64748B" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="AppWindowBg" Color="#0B1120" />
+          <SolidColorBrush x:Key="AppSurfaceBg" Color="#111827" />
+          <SolidColorBrush x:Key="AppHeaderBg" Color="#1E293B" />
+          <SolidColorBrush x:Key="AppBorderBrush" Color="#334155" />
+          <SolidColorBrush x:Key="AppSubtleBorder" Color="#1F2937" />
+          <SolidColorBrush x:Key="AppTextPrimary" Color="#F1F5F9" />
+          <SolidColorBrush x:Key="AppTextSecondary" Color="#E2E8F0" />
+          <SolidColorBrush x:Key="AppTextMuted" Color="#94A3B8" />
+          <SolidColorBrush x:Key="AppToolbarBg" Color="#1E293B" />
+          <SolidColorBrush x:Key="AppToolbarFg" Color="#F1F5F9" />
+          <SolidColorBrush x:Key="AppToolbarBorder" Color="#334155" />
+          <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#94A3B8" />
+          <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#CBD5E1" />
+          <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#94A3B8" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
   <Application.Styles>
     <FluentTheme />
     <Style Selector="Button.toolbar">
-      <Setter Property="Background" Value="#F1F5F9" />
-      <Setter Property="Foreground" Value="#1E293B" />
-      <Setter Property="BorderBrush" Value="#CBD5E1" />
+      <Setter Property="Background" Value="{DynamicResource AppToolbarBg}" />
+      <Setter Property="Foreground" Value="{DynamicResource AppToolbarFg}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AppToolbarBorder}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="Padding" Value="12,6" />

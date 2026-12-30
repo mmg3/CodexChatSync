@@ -7,9 +7,9 @@
         Width="820"
         Height="460"
         WindowStartupLocation="CenterOwner"
-        Background="White">
+        Background="{DynamicResource AppWindowBg}">
   <DockPanel Margin="18">
-    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="#475569" FontSize="12.5" Margin="0,0,0,12"
+    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{DynamicResource AppTextMuted}" FontSize="12.5" Margin="0,0,0,12"
                Text="Estos chats tienen cambios distintos tanto en local como en GitHub con fechas similares. Elige qué versión conservar para cada uno." />
 
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
@@ -19,15 +19,15 @@
       <Button Content="Aplicar y sincronizar" Classes="primary" Click="OnApplyClick" />
     </StackPanel>
 
-    <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+    <Border BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
       <DockPanel>
-        <Grid DockPanel.Dock="Top" Background="#F1F5F9" Height="32" ColumnDefinitions="*,170,170,155">
-          <TextBlock Grid.Column="0" Text="Chat" FontWeight="SemiBold" FontSize="12" Foreground="#334155" VerticalAlignment="Center" Margin="8,0" />
-          <TextBlock Grid.Column="1" Text="Versión local" FontWeight="SemiBold" FontSize="12" Foreground="#334155" VerticalAlignment="Center" />
-          <TextBlock Grid.Column="2" Text="Versión remota" FontWeight="SemiBold" FontSize="12" Foreground="#334155" VerticalAlignment="Center" />
-          <TextBlock Grid.Column="3" Text="Acción" FontWeight="SemiBold" FontSize="12" Foreground="#334155" VerticalAlignment="Center" />
+        <Grid DockPanel.Dock="Top" Background="{DynamicResource AppHeaderBg}" Height="32" ColumnDefinitions="*,170,170,155">
+          <TextBlock Grid.Column="0" Text="Chat" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource AppTextSecondary}" VerticalAlignment="Center" Margin="8,0" />
+          <TextBlock Grid.Column="1" Text="Versión local" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource AppTextSecondary}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="2" Text="Versión remota" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource AppTextSecondary}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="3" Text="Acción" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource AppTextSecondary}" VerticalAlignment="Center" />
         </Grid>
-        <ListBox x:Name="LstConflicts" Background="White">
+        <ListBox x:Name="LstConflicts" Background="{DynamicResource AppSurfaceBg}">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="models:ConflictRow">
               <Grid ColumnDefinitions="*,170,170,155" Margin="4,4">

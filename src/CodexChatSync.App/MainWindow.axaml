@@ -8,7 +8,8 @@
         Height="780"
         MinWidth="980"
         MinHeight="600"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource AppWindowBg}">
   <DockPanel>
     <!-- Header -->
     <Border DockPanel.Dock="Top" Background="#0F172A" Padding="18,12">
@@ -43,7 +44,7 @@
     </Border>
 
     <!-- Toolbar -->
-    <Border DockPanel.Dock="Top" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="14,10">
+    <Border DockPanel.Dock="Top" Background="{DynamicResource AppSurfaceBg}" BorderBrush="{DynamicResource AppSubtleBorder}" BorderThickness="0,0,0,1" Padding="14,10">
       <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
         <Button x:Name="BtnRefresh" Content="Actualizar" Classes="dark" Click="OnRefreshClick" />
         <Button x:Name="BtnSync" Content="⇄ Sincronizar" Classes="primary" Click="OnSyncClick" />
@@ -82,7 +83,7 @@
     </Border>
 
     <!-- Status bar -->
-    <Border DockPanel.Dock="Bottom" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="14,6">
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource AppSurfaceBg}" BorderBrush="{DynamicResource AppSubtleBorder}" BorderThickness="0,1,0,0" Padding="14,6">
       <DockPanel>
         <TextBlock x:Name="LblVersion"
                    DockPanel.Dock="Right"
@@ -103,17 +104,17 @@
     <Grid RowDefinitions="*,6,155" Margin="14,0,14,10">
       <Grid Grid.Row="0" ColumnDefinitions="*,8,315">
         <!-- Chat table -->
-        <Border Grid.Column="0" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+        <Border Grid.Column="0" Background="{DynamicResource AppSurfaceBg}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
           <DockPanel>
-            <Grid DockPanel.Dock="Top" Background="#F1F5F9" Height="36"
+            <Grid DockPanel.Dock="Top" Background="{DynamicResource AppHeaderBg}" Height="36"
                   ColumnDefinitions="38,144,*,120,52,82,126">
               <TextBlock Grid.Column="0" Text="" />
-              <Button Grid.Column="1" x:Name="HdrStatus" Content="Estado" Classes="link" Foreground="#334155" FontWeight="SemiBold" HorizontalAlignment="Left" Tag="status" Click="OnSortHeaderClick" />
-              <Button Grid.Column="2" x:Name="HdrTitle" Content="Título del chat" Classes="link" Foreground="#334155" FontWeight="SemiBold" HorizontalAlignment="Left" Tag="title" Click="OnSortHeaderClick" />
-              <Button Grid.Column="3" x:Name="HdrProject" Content="Proyecto" Classes="link" Foreground="#334155" FontWeight="SemiBold" HorizontalAlignment="Left" Tag="project" Click="OnSortHeaderClick" />
-              <Button Grid.Column="4" x:Name="HdrSegs" Content="Seg." Classes="link" Foreground="#334155" FontWeight="SemiBold" HorizontalAlignment="Left" Tag="segments" Click="OnSortHeaderClick" />
-              <Button Grid.Column="5" x:Name="HdrSize" Content="Tamaño" Classes="link" Foreground="#334155" FontWeight="SemiBold" HorizontalAlignment="Left" Tag="size" Click="OnSortHeaderClick" />
-              <Button Grid.Column="6" x:Name="HdrUpdated" Content="Actualizado ▼" Classes="link" Foreground="#334155" FontWeight="SemiBold" HorizontalAlignment="Left" Tag="updated" Click="OnSortHeaderClick" />
+              <Button Grid.Column="1" x:Name="HdrStatus" Content="Estado" Classes="link" Foreground="{DynamicResource AppTextSecondary}" FontWeight="SemiBold" HorizontalAlignment="Left" Tag="status" Click="OnSortHeaderClick" />
+              <Button Grid.Column="2" x:Name="HdrTitle" Content="Título del chat" Classes="link" Foreground="{DynamicResource AppTextSecondary}" FontWeight="SemiBold" HorizontalAlignment="Left" Tag="title" Click="OnSortHeaderClick" />
+              <Button Grid.Column="3" x:Name="HdrProject" Content="Proyecto" Classes="link" Foreground="{DynamicResource AppTextSecondary}" FontWeight="SemiBold" HorizontalAlignment="Left" Tag="project" Click="OnSortHeaderClick" />
+              <Button Grid.Column="4" x:Name="HdrSegs" Content="Seg." Classes="link" Foreground="{DynamicResource AppTextSecondary}" FontWeight="SemiBold" HorizontalAlignment="Left" Tag="segments" Click="OnSortHeaderClick" />
+              <Button Grid.Column="5" x:Name="HdrSize" Content="Tamaño" Classes="link" Foreground="{DynamicResource AppTextSecondary}" FontWeight="SemiBold" HorizontalAlignment="Left" Tag="size" Click="OnSortHeaderClick" />
+              <Button Grid.Column="6" x:Name="HdrUpdated" Content="Actualizado ▼" Classes="link" Foreground="{DynamicResource AppTextSecondary}" FontWeight="SemiBold" HorizontalAlignment="Left" Tag="updated" Click="OnSortHeaderClick" />
             </Grid>
 
             <ListBox x:Name="LstChats" Padding="0" SelectionChanged="OnChatSelectionChanged">
@@ -156,7 +157,7 @@
         </Border>
 
         <!-- Detail panel -->
-        <Border Grid.Column="2" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="8" Padding="12">
+        <Border Grid.Column="2" Background="{DynamicResource AppSurfaceBg}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12">
           <DockPanel>
             <TextBlock DockPanel.Dock="Top" Text="Detalle del chat" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8" />
 

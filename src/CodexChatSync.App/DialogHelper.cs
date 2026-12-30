@@ -35,8 +35,7 @@ public static class DialogHelper
             SizeToContent = SizeToContent.Height,
             MinHeight = 160,
             CanResize = false,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Background = Brushes.White
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
 
         var root = new StackPanel
@@ -49,8 +48,7 @@ public static class DialogHelper
         {
             Text = message,
             TextWrapping = TextWrapping.Wrap,
-            FontSize = 13,
-            Foreground = new SolidColorBrush(Color.Parse("#1E293B"))
+            FontSize = 13
         });
 
         var buttons = new StackPanel
