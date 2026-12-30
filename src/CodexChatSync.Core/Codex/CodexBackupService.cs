@@ -89,6 +89,37 @@ public static class CodexBackupService
         return list.OrderByDescending(b => b.Id, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
+    /// <summary>
+    /// Removes older backups, keeping at most <paramref name="maxToKeep"/> most recent entries.
+    /// </summary>
+    public static int PruneOldBackups(string codexHomePath, int maxToKeep = 10)
+    {
+        if (maxToKeep <= 0)
+            return 0;
+
+        var backups = ListBackups(codexHomePath);
+        if (backups.Count <= maxToKeep)
+            return 0;
+
+        var removed = 0;
+        foreach (var old in backups.Skip(maxToKeep))
+        {
+            try
+            {
+                if (Directory.Exists(old.DirectoryPath))
+                {
+                    Directory.Delete(old.DirectoryPath, recursive: true);
+                    removed++;
+                }
+            }
+            catch
+            {
+                // Best-effort cleanup
+            }
+        }
+        return removed;
+    }
+
     public static void RestoreBackup(string codexHomePath, string backupId, bool forceWhenCodexRunning = false)
     {
         if (!forceWhenCodexRunning && CodexProcessDetector.IsCodexRunning())

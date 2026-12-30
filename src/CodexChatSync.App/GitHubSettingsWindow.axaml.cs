@@ -29,6 +29,9 @@ public partial class GitHubSettingsWindow : Window
             : "(Token guardado — dejar vacío para conservar)";
         ChkBackup.IsChecked = config.AutoBackupBeforeImport;
         ChkCatalog.IsChecked = config.UpdateLocalCatalogDb;
+        TxtUpdOwner.Text = config.Updates.Owner;
+        TxtUpdRepo.Text = config.Updates.Repo;
+        ChkCheckUpdates.IsChecked = config.Updates.CheckOnStartup;
     }
 
     private GitHubSyncSettings BuildCandidate() => new()
@@ -74,6 +77,9 @@ public partial class GitHubSettingsWindow : Window
         _config.GitHub = BuildCandidate();
         _config.AutoBackupBeforeImport = ChkBackup.IsChecked == true;
         _config.UpdateLocalCatalogDb = ChkCatalog.IsChecked == true;
+        _config.Updates.Owner = (TxtUpdOwner.Text ?? string.Empty).Trim();
+        _config.Updates.Repo = (TxtUpdRepo.Text ?? string.Empty).Trim();
+        _config.Updates.CheckOnStartup = ChkCheckUpdates.IsChecked == true;
         ConfigStore.Save(_config);
         Saved = true;
         Close();

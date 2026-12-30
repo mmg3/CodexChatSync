@@ -33,9 +33,11 @@ try
         "push" => await RunPushAsync(config, orchestrator, parsed),
         "pull" => await RunPullAsync(config, orchestrator, parsed),
         "export" => RunExport(config, orchestrator, parsed),
+        "export-md" => RunExportMarkdown(config, orchestrator, parsed),
         "import" => RunImport(config, orchestrator, parsed),
         "backups" => RunBackups(config),
         "restore" => RunRestore(config, parsed),
+        "update" => await RunUpdateAsync(config, parsed),
         _ => UnknownCommand(command)
     };
 }
@@ -314,6 +316,29 @@ static int RunExport(SyncConfig config, SyncOrchestrator orchestrator, CliArgs p
     return PrintResult(result);
 }
 
+static int RunExportMarkdown(SyncConfig config, SyncOrchestrator orchestrator, CliArgs parsed)
+{
+    var id = parsed.Positionals.FirstOrDefault() ?? parsed.Get("id");
+    if (string.IsNullOrWhiteSpace(id))
+    {
+        WriteError("Debes indicar el ID del chat. Ej: codex-sync export-md <thread-id> --out chat.md");
+        return 1;
+    }
+
+    var store = orchestrator.LoadLocalStore(config, includeArchived: true);
+    var thread = store.Threads.FirstOrDefault(t => string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase));
+    if (thread is null)
+    {
+        WriteError($"No se encontró ningún chat local con ID '{id}'.");
+        return 1;
+    }
+
+    var output = parsed.Get("out") ?? $"{thread.Id}.md";
+    ThreadMarkdownExporter.ExportToFile(thread, output);
+    Console.WriteLine($"Exportado a Markdown: {Path.GetFullPath(output)}");
+    return 0;
+}
+
 static int RunImport(SyncConfig config, SyncOrchestrator orchestrator, CliArgs parsed)
 {
     var input = parsed.Get("in") ?? parsed.Positionals.FirstOrDefault();
@@ -330,6 +355,42 @@ static int RunImport(SyncConfig config, SyncOrchestrator orchestrator, CliArgs p
 
     var result = orchestrator.ImportFromZip(config, input, options, ids, project, progress);
     return PrintResult(result);
+}
+
+static async Task<int> RunUpdateAsync(SyncConfig config, CliArgs parsed)
+{
+    var sub = parsed.Positionals.FirstOrDefault()?.ToLowerInvariant() ?? "check";
+    if (sub == "config")
+    {
+        if (parsed.Get("owner") is { } owner) config.Updates.Owner = owner;
+        if (parsed.Get("repo") is { } repo) config.Updates.Repo = repo;
+        if (parsed.HasFlag("disable-startup")) config.Updates.CheckOnStartup = false;
+        if (parsed.HasFlag("enable-startup")) config.Updates.CheckOnStartup = true;
+        ConfigStore.Save(config, parsed.Get("config"));
+        Console.WriteLine($"Repositorio de actualizaciones guardado: {config.Updates.RepoFullName}");
+        return 0;
+    }
+
+    var res = await AppUpdateService.CheckForUpdateAsync(config.Updates, config.GitHub.ProtectedToken);
+    if (!res.Success)
+    {
+        WriteError(res.ErrorMessage ?? "No se pudo comprobar actualizaciones.");
+        return 1;
+    }
+
+    Console.WriteLine($"Versión actual : v{res.CurrentVersion}");
+    Console.WriteLine($"Última versión : v{res.LatestVersion} ({res.TagName})");
+    if (res.UpdateAvailable)
+    {
+        Console.WriteLine($"¡Hay una actualización disponible! ({res.AssetName ?? res.HtmlUrl})");
+        if (!string.IsNullOrWhiteSpace(res.HtmlUrl))
+            Console.WriteLine($"Release: {res.HtmlUrl}");
+    }
+    else
+    {
+        Console.WriteLine("Ya tienes la última versión.");
+    }
+    return 0;
 }
 
 static int RunBackups(SyncConfig config)
@@ -377,6 +438,7 @@ static ImportOptions BuildImportOptions(SyncConfig config, CliArgs parsed)
         DryRun = parsed.HasFlag("dry-run"),
         ForceWhenCodexRunning = parsed.HasFlag("force"),
         CreateBackup = config.AutoBackupBeforeImport && !parsed.HasFlag("no-backup"),
+        MaxBackupsToKeep = config.MaxBackupsToKeep,
         UpdateStateDb = !parsed.HasFlag("no-state-db"),
         UpdateCatalogDb = config.UpdateLocalCatalogDb && !parsed.HasFlag("no-catalog-db"),
         OverwriteNewerLocal = parsed.HasFlag("overwrite"),
@@ -451,9 +513,11 @@ static void PrintHelp()
           codex-sync push [--ids id1,id2] [--project <nombre>] [--message "msg"] [--all-force]
           codex-sync pull [--ids id1,id2] [--project <nombre>] [--map "old=new"] [--dry-run] [--overwrite] [--force]
           codex-sync export --out chats.zip [--ids id1,id2] [--project <nombre>]
+          codex-sync export-md <thread-id> [--out chat.md]
           codex-sync import chats.zip [--ids id1,id2] [--project <nombre>] [--map "old=new"] [--dry-run] [--force]
           codex-sync backups
           codex-sync restore <backup-id> [--force]
+          codex-sync update check | config --owner <user> --repo <repo>
 
         Opciones globales:
           --codex-home <ruta>   Ruta alternativa a %USERPROFILE%\.codex

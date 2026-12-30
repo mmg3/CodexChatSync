@@ -37,6 +37,19 @@ public partial class BackupsWindow : Window
         }
     }
 
+    private async void OnPruneClick(object? sender, RoutedEventArgs e)
+    {
+        var keep = Math.Max(1, _config.MaxBackupsToKeep);
+        var removed = CodexBackupService.PruneOldBackups(_config.ResolveCodexHomePath(), keep);
+        Reload();
+        await DialogHelper.ShowInfoAsync(
+            this,
+            "Limpieza de backups",
+            removed > 0
+                ? $"Se eliminaron {removed} backup(s) antiguos (conservando los últimos {keep})."
+                : $"No hay backups antiguos por eliminar (límite configurado: {keep}).");
+    }
+
     private void OnCreateClick(object? sender, RoutedEventArgs e)
     {
         CodexBackupService.CreateBackup(_config.ResolveCodexHomePath(), "manual");

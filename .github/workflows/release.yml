@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+            archive: zip
+          - os: ubuntu-latest
+            rid: linux-x64
+            archive: tar.gz
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish GUI (${{ matrix.rid }})
+        run: >
+          dotnet publish src/CodexChatSync.App/CodexChatSync.App.csproj
+          -c Release -r ${{ matrix.rid }} --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -o dist/gui
+
+      - name: Publish CLI (${{ matrix.rid }})
+        run: >
+          dotnet publish src/CodexChatSync.Cli/CodexChatSync.Cli.csproj
+          -c Release -r ${{ matrix.rid }} --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -o dist/cli
+
+      - name: Package (Windows)
+        if: matrix.archive == 'zip'
+        shell: pwsh
+        run: Compress-Archive -Path dist/* -DestinationPath "CodexChatSync-${{ matrix.rid }}.zip"
+
+      - name: Package (Linux)
+        if: matrix.archive == 'tar.gz'
+        run: tar -czf "CodexChatSync-${{ matrix.rid }}.tar.gz" -C dist .
+
+      - name: Upload to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: CodexChatSync-${{ matrix.rid }}.${{ matrix.archive }}

@@ -4,7 +4,7 @@
         Title="Configuración de GitHub"
         Icon="/Assets/app.ico"
         Width="560"
-        Height="470"
+        Height="590"
         CanResize="False"
         WindowStartupLocation="CenterOwner"
         Background="White">
@@ -44,6 +44,18 @@
 
       <CheckBox x:Name="ChkBackup" Content="Crear backup automático antes de importar o hacer Pull" />
       <CheckBox x:Name="ChkCatalog" Content="Actualizar índice de barra lateral (sqlite/codex.db)" />
+
+      <Border BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,4,0,0">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Actualizaciones de la app (GitHub Releases)" FontWeight="SemiBold" FontSize="12.5" Foreground="#1E293B" />
+          <Grid ColumnDefinitions="155,*,*" ColumnSpacing="8">
+            <TextBlock Grid.Column="0" Text="Repo de la app:" VerticalAlignment="Center" />
+            <TextBox x:Name="TxtUpdOwner" Grid.Column="1" PlaceholderText="owner" />
+            <TextBox x:Name="TxtUpdRepo" Grid.Column="2" PlaceholderText="repo (ej. CodexChatSync)" />
+          </Grid>
+          <CheckBox x:Name="ChkCheckUpdates" Content="Buscar nuevas versiones al iniciar" />
+        </StackPanel>
+      </Border>
 
       <TextBlock x:Name="LblStatus" TextWrapping="Wrap" FontSize="12.5" Foreground="#334155" MinHeight="20" />
     </StackPanel>

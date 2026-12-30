@@ -65,6 +65,9 @@ public sealed class CodexStoreWriter
                 var backup = CodexBackupService.CreateBackup(codexHomePath, "pre-import");
                 result.BackupPath = backup.DirectoryPath;
                 result.Messages.Add($"Backup creado: {backup.DirectoryPath} ({backup.Files.Count} archivos).");
+                var pruned = CodexBackupService.PruneOldBackups(codexHomePath, options.MaxBackupsToKeep);
+                if (pruned > 0)
+                    result.Messages.Add($"Backups antiguos eliminados: {pruned} (conservando últimos {options.MaxBackupsToKeep}).");
             }
             catch (Exception ex)
             {
@@ -129,7 +132,7 @@ public sealed class CodexStoreWriter
             }
             else
             {
-                latestFullPath = writtenPaths.OrderBy(p => p, StringComparer.OrdinalIgnoreCase).Last();
+                latestFullPath = writtenPaths.OrderBy(p => p, StringComparer.OrdinalIgnoreCase).LastOrDefault() ?? string.Empty;
             }
 
             importedEntries.Add((meta, mappedCwd, latestFullPath, hadChanges));
@@ -274,10 +277,16 @@ public sealed class CodexStoreWriter
             };
             var jsonLine = JsonSerializer.Serialize(payload, JsonLineOptions);
 
-            if (!linesById.ContainsKey(meta.Id))
+            if (!linesById.TryGetValue(meta.Id, out var existing))
+            {
                 orderedIds.Add(meta.Id);
-
-            linesById[meta.Id] = (jsonLine, meta.UpdatedAtMs);
+                linesById[meta.Id] = (jsonLine, meta.UpdatedAtMs);
+            }
+            else if (meta.UpdatedAtMs >= existing.UpdatedMs || existing.UpdatedMs == 0)
+            {
+                // Only overwrite existing title/timestamp if imported metadata is newer or equal
+                linesById[meta.Id] = (jsonLine, meta.UpdatedAtMs);
+            }
         }
 
         var output = new StringBuilder();

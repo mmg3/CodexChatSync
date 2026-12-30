@@ -10,6 +10,7 @@
         Background="White">
   <DockPanel Margin="16">
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button Content="Limpiar antiguos" Classes="toolbar" Click="OnPruneClick" />
       <Button Content="Crear backup ahora" Classes="toolbar" Click="OnCreateClick" />
       <Button Content="Restaurar seleccionado" Classes="warning" Click="OnRestoreClick" />
       <Button Content="Cerrar" Classes="toolbar" Click="OnCloseClick" />

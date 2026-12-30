@@ -84,6 +84,7 @@ public sealed record ImportOptions
     public bool DryRun { get; init; }
     public bool ForceWhenCodexRunning { get; init; }
     public bool CreateBackup { get; init; } = true;
+    public int MaxBackupsToKeep { get; init; } = 10;
     public bool UpdateStateDb { get; init; } = true;
     public bool UpdateCatalogDb { get; init; } = true;
     public bool OverwriteNewerLocal { get; init; }

@@ -23,6 +23,7 @@ public partial class MainWindow : Window
     private readonly HashSet<string> _checkedIds = new(StringComparer.OrdinalIgnoreCase);
 
     private List<SyncDiffItem> _allItems = [];
+    private UpdateCheckResult? _availableUpdate;
     private bool _suppressFilterEvents;
     private string _sortColumn = "updated";
     private bool _sortDescending = true;
@@ -59,7 +60,82 @@ public partial class MainWindow : Window
         timer.Tick += (_, _) => UpdateCodexBanner();
         timer.Start();
 
-        Opened += async (_, _) => await RefreshDataAsync();
+        Opened += async (_, _) =>
+        {
+            await RefreshDataAsync();
+            _ = CheckForAppUpdateInBackgroundAsync();
+        };
+    }
+
+    private async Task CheckForAppUpdateInBackgroundAsync()
+    {
+        if (!_config.Updates.IsConfigured || !_config.Updates.CheckOnStartup)
+            return;
+
+        try
+        {
+            var result = await Task.Run(() =>
+                AppUpdateService.CheckForUpdateAsync(_config.Updates, _config.GitHub.ProtectedToken));
+            if (result.Success && result.UpdateAvailable)
+            {
+                _availableUpdate = result;
+                LblUpdateBanner.Text = $"Nueva versión disponible: v{result.LatestVersion} (actual: v{result.CurrentVersion})";
+                UpdateBanner.IsVisible = true;
+                Log($"Nueva versión disponible en GitHub: v{result.LatestVersion}");
+            }
+        }
+        catch
+        {
+            // Silent background check
+        }
+    }
+
+    private async void OnApplyUpdateClick(object? sender, RoutedEventArgs e)
+    {
+        if (_availableUpdate is not { } update)
+            return;
+
+        var notesPreview = string.IsNullOrWhiteSpace(update.ReleaseNotes)
+            ? string.Empty
+            : $"\n\nNotas:\n{(update.ReleaseNotes.Length > 320 ? update.ReleaseNotes[..320] + "…" : update.ReleaseNotes)}";
+
+        var confirmed = await DialogHelper.ConfirmAsync(
+            this,
+            $"Actualizar a v{update.LatestVersion}",
+            $"Versión actual: v{update.CurrentVersion}\nNueva versión: v{update.LatestVersion}\nPaquete: {update.AssetName ?? "no compatible"}{notesPreview}\n\nLa aplicación se cerrará, aplicará la actualización y volverá a abrirse.",
+            "Actualizar y reiniciar");
+
+        if (!confirmed) return;
+
+        if (string.IsNullOrWhiteSpace(update.AssetDownloadUrl))
+        {
+            await DialogHelper.ShowWarningAsync(this, "Paquete no disponible", $"No se encontró un paquete para tu sistema ({AppUpdateService.GetCurrentRid()}).\nDescárgalo manualmente desde:\n{update.HtmlUrl}");
+            return;
+        }
+
+        SetBusy(true);
+        BtnApplyUpdate.IsEnabled = false;
+        try
+        {
+            var progress = new Progress<string>(Log);
+            var stagedDir = await Task.Run(() =>
+                AppUpdateService.DownloadAndExtractUpdateAsync(update, _config.GitHub.ProtectedToken, progress));
+
+            var exePath = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "CodexChatSync.exe" : "CodexChatSync");
+            var appDir = Path.GetDirectoryName(exePath) ?? AppContext.BaseDirectory;
+
+            AppUpdateService.LaunchUpdaterAndRestart(stagedDir, appDir, exePath);
+            Close();
+        }
+        catch (Exception ex)
+        {
+            BtnApplyUpdate.IsEnabled = true;
+            await DialogHelper.ShowErrorAsync(this, "Error al actualizar", ex.Message);
+        }
+        finally
+        {
+            SetBusy(false);
+        }
     }
 
     private void OnToggleThemeClick(object? sender, RoutedEventArgs e)
@@ -132,6 +208,7 @@ public partial class MainWindow : Window
             var options = new ImportOptions
             {
                 CreateBackup = _config.AutoBackupBeforeImport,
+                MaxBackupsToKeep = _config.MaxBackupsToKeep,
                 UpdateStateDb = true,
                 UpdateCatalogDb = _config.UpdateLocalCatalogDb,
                 PathMappings = _config.PathMappings
@@ -220,6 +297,7 @@ public partial class MainWindow : Window
             var options = new ImportOptions
             {
                 CreateBackup = _config.AutoBackupBeforeImport,
+                MaxBackupsToKeep = _config.MaxBackupsToKeep,
                 UpdateStateDb = true,
                 UpdateCatalogDb = _config.UpdateLocalCatalogDb,
                 PathMappings = _config.PathMappings
@@ -313,6 +391,7 @@ public partial class MainWindow : Window
             {
                 DryRun = dlg.DryRun,
                 CreateBackup = _config.AutoBackupBeforeImport,
+                MaxBackupsToKeep = _config.MaxBackupsToKeep,
                 UpdateStateDb = true,
                 UpdateCatalogDb = _config.UpdateLocalCatalogDb,
                 PathMappings = _config.PathMappings
@@ -360,6 +439,29 @@ public partial class MainWindow : Window
         await dlg.ShowDialog(this);
     }
 
+    private async void OnDoctorClick(object? sender, RoutedEventArgs e)
+    {
+        var home = _config.ResolveCodexHomePath();
+        var store = await Task.Run(() => _orchestrator.LoadLocalStore(_config));
+        var backups = CodexBackupService.ListBackups(home);
+        var running = CodexProcessDetector.GetRunningProcesses();
+
+        var report =
+            $"Directorio Codex: {home} ({(Directory.Exists(home) ? "OK" : "NO EXISTE")})\n" +
+            $"session_index.jsonl: {(store.HasSessionIndex ? "OK" : "No encontrado")}\n" +
+            $"state_5.sqlite: {(store.HasStateDb ? "OK" : "No encontrado")}\n" +
+            $"sqlite/codex.db: {(store.HasCatalogDb ? "OK" : "No encontrado")}\n" +
+            $"Proyectos: {store.Projects.Count}\n" +
+            $"Chats locales: {store.Threads.Count} ({store.Threads.Sum(t => t.Segments.Count)} segmentos, {ChatRowItem.FormatBytes(store.Threads.Sum(t => t.TotalSizeBytes))})\n" +
+            $"Backups: {backups.Count} (límite automático: {_config.MaxBackupsToKeep})\n" +
+            $"Codex en ejecución: {(running.Count == 0 ? "No (listo para importar)" : $"Sí ({string.Join(", ", running.Take(2))})")}\n" +
+            $"GitHub: {(_config.GitHub.IsConfigured ? $"{_config.GitHub.RepoFullName}@{_config.GitHub.Branch}" : "No configurado")}\n" +
+            $"Mapeos de ruta: {_config.PathMappings.Count}\n" +
+            $"Configuración: {ConfigStore.GetDefaultConfigPath()}";
+
+        await DialogHelper.ShowInfoAsync(this, "Diagnóstico de Codex Chat Sync", report);
+    }
+
     private void OnSortHeaderClick(object? sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: string col }) return;
@@ -397,6 +499,7 @@ public partial class MainWindow : Window
             DetPreview.Text = string.Empty;
             BtnCopyId.IsEnabled = false;
             BtnOpenCwd.IsEnabled = false;
+            BtnExportMd.IsEnabled = false;
             return;
         }
 
@@ -408,6 +511,7 @@ public partial class MainWindow : Window
         DetCwd.Text = string.IsNullOrWhiteSpace(item.Cwd) ? "(Sin ruta)" : item.Cwd;
         BtnCopyId.IsEnabled = true;
         BtnOpenCwd.IsEnabled = !string.IsNullOrWhiteSpace(item.Cwd) && Directory.Exists(PathMapping.StripExtendedPrefix(item.Cwd));
+        BtnExportMd.IsEnabled = item.Local is not null;
 
         var segNames = item.Local?.Segments.Select(s => Path.GetFileName(s.RelativePath))
             ?? item.Remote?.Files.Select(f => Path.GetFileName(f.RelativePath))
@@ -472,6 +576,38 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             Log($"[AVISO] No se pudo abrir la carpeta: {ex.Message}");
+        }
+    }
+
+    private async void OnExportMdClick(object? sender, RoutedEventArgs e)
+    {
+        if (LstChats.SelectedItem is not ChatRowItem row || row.Item.Local is not { } thread)
+            return;
+
+        var safeName = string.Join("_", thread.DisplayTitle.Split(Path.GetInvalidFileNameChars(), StringSplitOptions.RemoveEmptyEntries));
+        if (safeName.Length > 60) safeName = safeName[..60];
+        if (string.IsNullOrWhiteSpace(safeName)) safeName = thread.Id;
+
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Exportar chat a Markdown",
+            SuggestedFileName = $"{safeName}.md",
+            DefaultExtension = "md",
+            FileTypeChoices = [new FilePickerFileType("Markdown") { Patterns = ["*.md"] }]
+        });
+
+        if (file?.TryGetLocalPath() is not { } mdPath)
+            return;
+
+        try
+        {
+            await Task.Run(() => ThreadMarkdownExporter.ExportToFile(thread, mdPath));
+            Log($"Chat exportado a Markdown: {mdPath}");
+            await DialogHelper.ShowInfoAsync(this, "Exportar .md", $"Conversación exportada a:\n{mdPath}");
+        }
+        catch (Exception ex)
+        {
+            await DialogHelper.ShowErrorAsync(this, "Error al exportar .md", ex.Message);
         }
     }
 
