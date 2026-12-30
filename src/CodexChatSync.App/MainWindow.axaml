@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:models="using:CodexChatSync.App.Models"
         x:Class="CodexChatSync.App.MainWindow"
-        Title="Codex Chat Sync (.NET 10 • Windows &amp; Linux)"
+        Title="Codex Chat Sync"
         Icon="/Assets/app.ico"
         Width="1320"
         Height="780"
